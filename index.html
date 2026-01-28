@@ -1,0 +1,1087 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Panel privado</title>
+  <meta name="color-scheme" content="dark light" />
+  <style>
+    :root{
+      --bg0:#060914; --bg1:#0B1020;
+      --card:rgba(255,255,255,.06);
+      --line:rgba(255,255,255,.12);
+      --text:#EAF0FF; --muted:rgba(234,240,255,.72);
+      --ok:rgba(54,255,193,.95);
+      --warn:rgba(255,215,87,.95);
+      --bad:rgba(255,100,140,.95);
+      --shadow:0 18px 60px rgba(0,0,0,.55);
+      --r:18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;font-family:var(--sans);color:var(--text);min-height:100vh;overflow-x:hidden;
+      background:
+        radial-gradient(900px 500px at 18% 10%, rgba(128,94,255,.22), transparent 60%),
+        radial-gradient(900px 600px at 82% 18%, rgba(76,214,255,.18), transparent 60%),
+        radial-gradient(900px 600px at 50% 120%, rgba(255,100,140,.10), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+    }
+    .wrap{max-width:1180px;margin:0 auto;padding:22px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:46px;height:46px;border-radius:16px;
+      background:
+        radial-gradient(18px 18px at 30% 30%, rgba(255,255,255,.85), transparent 65%),
+        linear-gradient(135deg, rgba(128,94,255,.95), rgba(76,214,255,.85));
+      box-shadow: var(--shadow);
+      position:relative;overflow:hidden;
+    }
+    .logo::after{
+      content:"";position:absolute;inset:-40%;
+      background:linear-gradient(90deg, transparent, rgba(255,255,255,.26), transparent);
+      transform:rotate(18deg);
+      animation: shine 3.2s linear infinite;
+    }
+    @keyframes shine{0%{transform:translateX(-40%) rotate(18deg)}100%{transform:translateX(60%) rotate(18deg)}}
+    .title{font-weight:950;letter-spacing:.2px}
+    .subtitle{font-size:12.5px;color:var(--muted);margin-top:2px}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;padding:9px 11px;border-radius:999px;
+      background:var(--card);border:1px solid var(--line);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      font-size:12.5px;color:var(--muted);
+    }
+    .dot{width:9px;height:9px;border-radius:50%}
+    .dot.ok{background:var(--ok)}
+    .dot.bad{background:var(--bad)}
+    .dot.warn{background:var(--warn)}
+    .grid{display:grid;grid-template-columns:440px 1fr;gap:14px}
+    @media(max-width:1020px){.grid{grid-template-columns:1fr}}
+    .card{
+      border:1px solid var(--line);
+      background:linear-gradient(180deg, var(--card), rgba(255,255,255,.04));
+      border-radius:var(--r);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .hd{padding:14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(180deg, rgba(255,255,255,.07), transparent);}
+    .hd .t{font-weight:950;font-size:13.5px;display:flex;align-items:center;gap:8px}
+    .bd{padding:14px}
+    label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 6px}
+    input,textarea,button{font:inherit;color:var(--text);outline:none}
+    .in{
+      width:100%;padding:12px 12px;border-radius:14px;
+      border:1px solid var(--line);background:rgba(0,0,0,.22);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+    }
+    .in:focus{border-color: rgba(76,214,255,.45);box-shadow: 0 0 0 3px rgba(76,214,255,.14);}
+    .row{display:flex;gap:10px}
+    .row>*{flex:1}
+    .btn{
+      border:1px solid var(--line);background:rgba(255,255,255,.07);
+      padding:11px 12px;border-radius:14px;cursor:pointer;user-select:none;white-space:nowrap;
+      transition: transform .08s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .btn:hover{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.18);box-shadow: 0 10px 28px rgba(0,0,0,.22);transform: translateY(-1px);}
+    .btn:active{transform: translateY(1px)}
+    .btn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+    .btn.primary{border-color: rgba(76,214,255,.35);background: linear-gradient(135deg, rgba(128,94,255,.22), rgba(76,214,255,.16));}
+    .btn.danger{border-color: rgba(255,100,140,.35);background: linear-gradient(135deg, rgba(255,100,140,.18), rgba(255,255,255,.04));}
+    .btn.small{padding:8px 10px;border-radius:12px;font-size:12.5px}
+    .btn.ghost{ background:rgba(0,0,0,.18); }
+    .hint{font-size:12px;color:var(--muted);line-height:1.35;margin-top:8px}
+    .mono{font-family:var(--mono)}
+    .sep{height:1px;background:var(--line);margin:14px 0}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .tab{padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.18);cursor:pointer;font-size:12.5px}
+    .tab.active{border-color:rgba(76,214,255,.35);background:linear-gradient(135deg, rgba(128,94,255,.16), rgba(76,214,255,.12))}
+    .previewWrap{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(0,0,0,.18);box-shadow: inset 0 1px 0 rgba(255,255,255,.05);}
+    iframe.preview{width:100%;height:520px;border:0;display:block;background:white;}
+    textarea.code{width:100%;min-height:520px;border:0;padding:12px;background:rgba(0,0,0,.18);color:var(--text);font-family:var(--mono);font-size:12.5px;line-height:1.45;resize:vertical;}
+    .list{display:flex;flex-direction:column;gap:10px}
+    .item{border:1px solid var(--line);background:rgba(0,0,0,.18);border-radius:16px;padding:12px;display:flex;gap:10px;justify-content:space-between;align-items:flex-start;}
+    .item .ttl{font-weight:950;font-size:13.5px;margin:0 0 4px}
+    .item .meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .badgeEye{font-size:11px;padding:4px 8px;border-radius:999px;background:rgba(76,214,255,.12);border:1px solid rgba(76,214,255,.20);}
+    .toast{
+      position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+      background:rgba(10,14,26,.84);border:1px solid var(--line);
+      padding:10px 12px;border-radius:14px;box-shadow: var(--shadow);
+      color:var(--text);max-width:min(860px, calc(100vw - 24px));
+      display:none;backdrop-filter: blur(10px);font-size:13px;z-index:9999;
+    }
+    .toast.show{display:block}
+    .loader{
+      width:14px;height:14px;border-radius:50%;
+      border:2px solid rgba(255,255,255,.18);
+      border-top-color: rgba(76,214,255,.9);
+      animation: spin 0.9s linear infinite;
+      display:inline-block;vertical-align:middle;margin-right:8px;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* Gate */
+    #app{display:none;}
+    .gate{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;
+      background:
+        radial-gradient(900px 500px at 18% 10%, rgba(128,94,255,.28), transparent 60%),
+        radial-gradient(900px 600px at 82% 18%, rgba(76,214,255,.20), transparent 60%),
+        linear-gradient(180deg, rgba(6,9,20,.98), rgba(11,16,32,.98));
+      backdrop-filter: blur(10px);
+    }
+    .gateCard{width:min(520px, calc(100vw - 28px));border:1px solid rgba(255,255,255,.14);
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.05));
+      border-radius:22px;box-shadow:0 22px 80px rgba(0,0,0,.6);overflow:hidden;
+    }
+    .gateHd{padding:16px;border-bottom:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:12px;}
+    .gateBd{padding:16px}
+    .gateTitle{font-weight:950}
+    .gateSub{color:var(--muted);font-size:12.5px;margin-top:3px}
+  </style>
+</head>
+
+<body>
+  <!-- GATE -->
+  <div class="gate" id="gate">
+    <div class="gateCard">
+      <div class="gateHd">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div class="gateTitle">🔒 Acceso restringido</div>
+          <div class="gateSub">Inicia sesión para continuar</div>
+        </div>
+      </div>
+      <div class="gateBd">
+        <label>Email</label>
+        <input class="in" id="gEmail" type="email" autocomplete="email" placeholder="tu@correo.com" />
+        <label>Contraseña</label>
+        <input class="in" id="gPass" type="password" autocomplete="current-password" placeholder="••••••••" />
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" id="gLogin">Entrar</button>
+        </div>
+        <div class="hint" id="gMsg" style="margin-top:10px">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app">
+    <div class="wrap">
+      <div class="top">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div>
+            <div class="title">Panel de Publicación</div>
+            <div class="subtitle">Sube, previsualiza, edita y actualiza en línea ✅</div>
+          </div>
+        </div>
+        <div class="pill"><span class="dot bad" id="statusDot"></span><span id="statusText">Sin sesión</span></div>
+      </div>
+
+      <div class="grid">
+        <!-- LEFT -->
+        <div class="card">
+          <div class="hd">
+            <div class="t">⚙️ Control</div>
+            <button class="btn small" id="btnLogout">Cerrar sesión</button>
+          </div>
+
+          <div class="bd">
+            <div class="hint">👤 <span class="mono" id="who">—</span> • ⏳ Expira: <span class="mono" id="exp">—</span></div>
+
+            <div class="sep"></div>
+
+            <div class="t" style="font-weight:950">🔗 URL automática</div>
+
+            <label>Base URL pública</label>
+            <input class="in mono" id="publicBaseUrl" value="https://sayco-acinpro.org/p/" />
+
+            <label>Código largo (slug)</label>
+            <textarea class="in mono" id="slug" rows="4" spellcheck="false"></textarea>
+
+            <div class="hint">URL final: <span class="mono" id="urlPreview">—</span></div>
+
+            <div class="row" style="margin-top:10px">
+              <button class="btn" id="btnCopyUrl">Copiar URL</button>
+              <button class="btn ghost" id="btnOpenUrl">Abrir URL</button>
+            </div>
+
+            <div class="sep"></div>
+
+            <div class="t" style="font-weight:950">🧾 Registro</div>
+            <label>Título (lista)</label>
+            <input class="in" id="title" placeholder="Ej: Landing Enero" />
+
+            <label>Archivo .html (opcional)</label>
+            <input class="in" id="file" type="file" accept=".html,text/html" />
+
+            <div class="row" style="margin-top:10px">
+              <button class="btn primary" id="btnPublish">Publicar (nuevo)</button>
+              <button class="btn primary" id="btnUpdateLive">Guardar en línea</button>
+            </div>
+
+            <div class="row" style="margin-top:10px">
+              <button class="btn ghost" id="btnLoadFromFile">Cargar archivo → Editor</button>
+              <button class="btn ghost" id="btnLoadFromLive">Cargar publicado → Editor</button>
+            </div>
+
+            <div class="hint">
+              ✅ Publicar (nuevo) <b>bloquea slugs existentes</b>.<br/>
+              ✅ Guardar en línea <b>sobrescribe</b> el HTML publicado.<br/>
+              ✅ Todo se guarda localmente para que <b>no se dañe al recargar</b>.
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="card">
+          <div class="hd">
+            <div class="t">👁️ Vista previa + Editor</div>
+            <div class="row" style="gap:8px;flex:0 0 auto">
+              <button class="btn small" id="btnApplyPreview">Aplicar a vista previa</button>
+              <button class="btn small" id="btnDownloadEdited">Descargar editado</button>
+            </div>
+          </div>
+
+          <div class="bd">
+            <div class="tabs" style="margin-bottom:10px">
+              <button class="tab active" id="tabVisual" type="button">👁️ Visual</button>
+              <button class="tab" id="tabCode" type="button">🧾 Código</button>
+              <button class="tab" id="tabList" type="button">📚 Lista</button>
+              <span class="hint" style="margin-left:auto;align-self:center" id="editorState">Editor: <span class="mono">vacío</span></span>
+            </div>
+
+            <!-- VISUAL -->
+            <div id="paneVisual">
+              <div class="row" style="margin-bottom:10px">
+                <button class="btn small" id="btnToggleEdit">✍️ Activar edición</button>
+                <button class="btn small" id="btnRestore">↩️ Restaurar</button>
+                <button class="btn small" id="btnSyncFromPreview">⬆️ Traer cambios del visual</button>
+              </div>
+
+              <div class="previewWrap">
+                <iframe class="preview" id="previewFrame" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>
+              </div>
+
+              <div class="hint">
+                ✍️ En modo edición puedes escribir en el contenido. Luego usa <b>Traer cambios</b> para pasarlo al código.
+              </div>
+            </div>
+
+            <!-- CODE -->
+            <div id="paneCode" style="display:none">
+              <label>HTML (esto es lo que se publica)</label>
+              <div class="previewWrap">
+                <textarea class="code" id="codeArea" spellcheck="false"></textarea>
+              </div>
+              <div class="hint">Sin “autoformato” para no romper tu HTML.</div>
+            </div>
+
+            <!-- LIST -->
+            <div id="paneList" style="display:none">
+              <div class="row">
+                <input class="in" id="search" placeholder="Buscar por título o slug..." />
+                <button class="btn" id="btnReloadList">Recargar</button>
+              </div>
+              <div class="sep"></div>
+              <div id="list" class="list"></div>
+              <div class="hint" id="emptyState" style="display:none">No hay registros todavía.</div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    /* ===========================
+      CONFIG
+    =========================== */
+    const SUPABASE_URL = "https://ykxcnupknanulbdtgkep.supabase.co";
+    const SUPABASE_ANON_KEY =
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlreGNudXBrbmFudWxiZHRna2VwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk0NDM2MTQsImV4cCI6MjA4NTAxOTYxNH0.BOTa97a_Alh12g5PYBv20YhJDngAIpT1X2A45pzTX64";
+    const WORKER_BASE = "https://sayco-acinpro.org";
+    const TABLE = "pages";
+
+    const STORAGE_KEY = "panel_v2_state";
+
+    /* ===========================
+      Helpers
+    =========================== */
+    const $ = (id) => document.getElementById(id);
+
+    function toast(msg, kind="info"){
+      const el = $("toast");
+      el.textContent = msg;
+      el.style.borderColor =
+        kind==="ok" ? "rgba(54,255,193,.35)" :
+        kind==="bad" ? "rgba(255,100,140,.35)" :
+        kind==="warn"? "rgba(255,215,87,.35)" : "rgba(255,255,255,.14)";
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(()=> el.classList.remove("show"), 3400);
+    }
+
+    function setStatus(kind, text){
+      $("statusText").textContent = text;
+      $("statusDot").className = "dot " + (kind==="ok"?"ok":kind==="warn"?"warn":"bad");
+    }
+
+    function safeSlug(s){ return String(s||"").trim().replace(/\s+/g,""); }
+
+    function workerUrl(path){ return WORKER_BASE.replace(/\/+$/,"") + path; }
+
+    function currentFinalUrl(){
+      const base = $("publicBaseUrl").value.trim();
+      const slug = safeSlug($("slug").value);
+      if(!base || !slug) return "—";
+      return base.replace(/\/+$/,"/") + slug;
+    }
+
+    function refreshUrlPreview(){ $("urlPreview").textContent = currentFinalUrl(); }
+
+    function fmtDate(ts){ try{ return new Date(ts).toLocaleString(); } catch { return "—"; } }
+
+    function showGate(msg){
+      $("gate").style.display = "flex";
+      $("app").style.display = "none";
+      $("gMsg").textContent = msg || "Inicia sesión para continuar.";
+      setStatus("bad","Sin sesión");
+    }
+    function hideGate(){
+      $("gate").style.display = "none";
+      $("app").style.display = "block";
+    }
+
+    /* ===========================
+      Supabase
+    =========================== */
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true }
+    });
+
+    let session = null;
+
+    /* ===========================
+      Editor State (persiste recarga)
+    =========================== */
+    let originalHtml = "";
+    let editedHtml = "";
+    let editorFileName = "page.html";
+    let visualEditing = false;
+    let lastLoadedSlug = "";
+
+    function setEditorStateLabel(){
+      const state =
+        !editedHtml ? "vacío" :
+        (editedHtml === originalHtml ? "cargado" : "editado");
+      $("editorState").innerHTML = `Editor: <span class="mono">${state}</span>`;
+    }
+
+    function saveLocalState(){
+      const state = {
+        publicBaseUrl: $("publicBaseUrl").value,
+        slug: $("slug").value,
+        title: $("title").value,
+        editorFileName,
+        originalHtml,
+        editedHtml,
+        visualEditing,
+        lastLoadedSlug
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadLocalState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return false;
+        const s = JSON.parse(raw);
+        if(s.publicBaseUrl) $("publicBaseUrl").value = s.publicBaseUrl;
+        if(s.slug) $("slug").value = s.slug;
+        if(s.title) $("title").value = s.title;
+
+        editorFileName = s.editorFileName || editorFileName;
+        originalHtml = s.originalHtml || "";
+        editedHtml = s.editedHtml || "";
+        visualEditing = !!s.visualEditing;
+        lastLoadedSlug = s.lastLoadedSlug || "";
+
+        $("codeArea").value = editedHtml || "";
+        refreshUrlPreview();
+        setEditorStateLabel();
+
+        if(editedHtml){
+          setPreviewFromHtml(editedHtml);
+          $("btnToggleEdit").textContent = visualEditing ? "🛑 Desactivar edición" : "✍️ Activar edición";
+        }else{
+          setPreviewFromHtml(blankPreviewHtml());
+        }
+        return true;
+      }catch{
+        return false;
+      }
+    }
+
+    function blankPreviewHtml(){
+      return `<!doctype html><html><head><meta charset="utf-8"><title>Vista previa</title></head>
+      <body style="font-family:system-ui;padding:18px">
+        <h2 style="margin:0 0 8px">Vista previa</h2>
+        <p style="margin:0 0 10px">Carga un HTML desde archivo o desde publicado.</p>
+        <p style="opacity:.8">Luego edita en <b>Código</b> o activa <b>Edición visual</b>.</p>
+      </body></html>`;
+    }
+
+    /* ===========================
+      Preview Bridge (para edición visual y extraer HTML)
+    =========================== */
+    function buildPreviewSrcdoc(html){
+      const bridge = `
+<script>
+(() => {
+  let enabled = false;
+  let t = null;
+
+  function send(){
+    try{
+      const out = '<!doctype html>\\n' + document.documentElement.outerHTML;
+      parent.postMessage({ __PREVIEW_BRIDGE__: true, type: 'html', html: out }, '*');
+    }catch(e){}
+  }
+  function debounceSend(){
+    clearTimeout(t);
+    t = setTimeout(send, 250);
+  }
+
+  window.addEventListener('message', (ev) => {
+    const d = ev.data;
+    if(!d || d.__PREVIEW_PARENT__ !== true) return;
+
+    if(d.type === 'setEditable'){
+      enabled = !!d.enabled;
+      document.documentElement.contentEditable = enabled ? 'true' : 'false';
+      document.body && (document.body.contentEditable = enabled ? 'true' : 'false');
+      parent.postMessage({ __PREVIEW_BRIDGE__: true, type:'editable', enabled }, '*');
+    }
+
+    if(d.type === 'getHtml'){
+      send();
+    }
+  });
+
+  document.addEventListener('input', () => { if(enabled) debounceSend(); }, true);
+  parent.postMessage({ __PREVIEW_BRIDGE__: true, type:'ready' }, '*');
+})();
+<\/script>`;
+      if (/<\/body>/i.test(html)) return html.replace(/<\/body>/i, bridge + "\n</body>");
+      return html + bridge;
+    }
+
+    function setPreviewFromHtml(html){
+      $("previewFrame").srcdoc = buildPreviewSrcdoc(html);
+    }
+
+    window.addEventListener("message", (ev) => {
+      const d = ev.data;
+      if(!d || d.__PREVIEW_BRIDGE__ !== true) return;
+
+      if(d.type === "ready"){
+        $("previewFrame").contentWindow?.postMessage({ __PREVIEW_PARENT__: true, type:"setEditable", enabled:visualEditing }, "*");
+      }
+
+      if(d.type === "html" && typeof d.html === "string"){
+        editedHtml = d.html;
+        $("codeArea").value = editedHtml;
+        setEditorStateLabel();
+        saveLocalState();
+        toast("HTML sincronizado desde vista previa ✅", "ok");
+      }
+    });
+
+    function toggleVisual(){
+      if(!editedHtml) return toast("Carga un HTML primero.", "warn");
+      visualEditing = !visualEditing;
+      $("btnToggleEdit").textContent = visualEditing ? "🛑 Desactivar edición" : "✍️ Activar edición";
+      $("previewFrame").contentWindow?.postMessage({ __PREVIEW_PARENT__: true, type:"setEditable", enabled:visualEditing }, "*");
+      saveLocalState();
+    }
+
+    function syncFromPreview(){
+      if(!editedHtml) return toast("No hay HTML cargado.", "warn");
+      $("previewFrame").contentWindow?.postMessage({ __PREVIEW_PARENT__: true, type:"getHtml" }, "*");
+    }
+
+    function applyPreviewFromCode(){
+      editedHtml = $("codeArea").value || "";
+      setEditorStateLabel();
+      setPreviewFromHtml(editedHtml || blankPreviewHtml());
+      saveLocalState();
+      toast("Vista previa actualizada ✅", "ok");
+    }
+
+    function restoreOriginal(){
+      if(!originalHtml) return toast("No hay original para restaurar.", "warn");
+      editedHtml = originalHtml;
+      $("codeArea").value = editedHtml;
+      setEditorStateLabel();
+      setPreviewFromHtml(editedHtml);
+      visualEditing = false;
+      $("btnToggleEdit").textContent = "✍️ Activar edición";
+      saveLocalState();
+      toast("Restaurado ✅", "ok");
+    }
+
+    function downloadEdited(){
+      if(!editedHtml) return toast("No hay HTML para descargar.", "warn");
+      const blob = new Blob([editedHtml], { type:"text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = (editorFileName || "page.html").replace(/\.html$/i,"") + "_editado.html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(()=> URL.revokeObjectURL(a.href), 1500);
+      toast("Descarga lista ✅", "ok");
+    }
+
+    /* ===========================
+      Tabs
+    =========================== */
+    function setTab(tab){
+      const isVisual = tab === "visual";
+      const isCode = tab === "code";
+      const isList = tab === "list";
+      $("tabVisual").classList.toggle("active", isVisual);
+      $("tabCode").classList.toggle("active", isCode);
+      $("tabList").classList.toggle("active", isList);
+      $("paneVisual").style.display = isVisual ? "" : "none";
+      $("paneCode").style.display = isCode ? "" : "none";
+      $("paneList").style.display = isList ? "" : "none";
+    }
+
+    /* ===========================
+      Worker calls (robustos, con timeout)
+    =========================== */
+    async function fetchWithTimeout(url, opts={}, ms=15000){
+      const ctrl = new AbortController();
+      const t = setTimeout(()=> ctrl.abort("timeout"), ms);
+      try{
+        const res = await fetch(url, { ...opts, signal: ctrl.signal });
+        return res;
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    function authHeaders(){
+      return { "Authorization": "Bearer " + (session?.access_token || "") };
+    }
+
+    async function workerUpload(file, slug){
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("slug", slug);
+
+      const res = await fetchWithTimeout(workerUrl("/upload"), {
+        method:"POST",
+        headers: authHeaders(),
+        body: fd
+      }, 20000);
+
+      const txt = await res.text().catch(()=> "");
+      if(!res.ok) throw new Error(`Upload ${res.status}: ${txt || "error"}`);
+      return txt ? JSON.parse(txt) : { ok:true };
+    }
+
+    async function workerUpdate(slug, html){
+      const res = await fetchWithTimeout(workerUrl("/update"), {
+        method:"PUT",
+        headers: { ...authHeaders(), "Content-Type":"application/json" },
+        body: JSON.stringify({ slug, html })
+      }, 20000);
+
+      const txt = await res.text().catch(()=> "");
+      if(!res.ok) throw new Error(`Update ${res.status}: ${txt || "error"}`);
+      return txt ? JSON.parse(txt) : { ok:true };
+    }
+
+    async function workerDelete(slug){
+      const u = new URL(workerUrl("/delete"));
+      u.searchParams.set("slug", slug);
+
+      const res = await fetchWithTimeout(u.toString(), {
+        method:"DELETE",
+        headers: authHeaders()
+      }, 20000);
+
+      const txt = await res.text().catch(()=> "");
+      if(!res.ok) throw new Error(`Delete ${res.status}: ${txt || "error"}`);
+      return txt ? JSON.parse(txt) : { ok:true };
+    }
+
+    async function workerStatsBatch(slugs){
+      const res = await fetchWithTimeout(workerUrl("/stats/batch"), {
+        method:"POST",
+        headers: { ...authHeaders(), "Content-Type":"application/json" },
+        body: JSON.stringify({ slugs })
+      }, 15000);
+
+      const txt = await res.text().catch(()=> "");
+      if(!res.ok) return {}; // no bloquea si KV no existe
+      const data = JSON.parse(txt);
+      return data?.visits || {};
+    }
+
+    /* ===========================
+      Supabase ops
+    =========================== */
+    async function slugExists(slug){
+      const { data, error } = await sb.from(TABLE).select("slug").eq("slug", slug).maybeSingle();
+      if(error) throw error;
+      return !!data;
+    }
+
+    async function insertRow({slug,title,public_url,user_id}){
+      const payload = {
+        slug,
+        title,
+        public_url,
+        r2_key: `public/${slug}.html`,
+        user_id,
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await sb.from(TABLE).insert(payload);
+      if(error) throw error;
+    }
+
+    async function updateRow({slug,title,public_url}){
+      const { error } = await sb.from(TABLE)
+        .update({ title, public_url, updated_at: new Date().toISOString() })
+        .eq("slug", slug);
+      if(error) throw error;
+    }
+
+    async function deleteRow(slug){
+      const { error } = await sb.from(TABLE).delete().eq("slug", slug);
+      if(error) throw error;
+    }
+
+    /* ===========================
+      List
+    =========================== */
+    let cache = [];
+    let visits = {};
+
+    function escapeHtml(s){
+      return String(s)
+        .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;").replaceAll("'","&#39;");
+    }
+
+    function renderList(rows){
+      const list = $("list");
+      list.innerHTML = "";
+      $("emptyState").style.display = rows.length ? "none" : "block";
+
+      rows.forEach((r)=>{
+        const item = document.createElement("div");
+        item.className = "item";
+
+        const left = document.createElement("div");
+        left.style.minWidth = "0";
+
+        const ttl = document.createElement("div");
+        ttl.className = "ttl";
+        ttl.textContent = r.title || "Sin título";
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+
+        const slugSpan = document.createElement("span");
+        slugSpan.innerHTML = `🔗 <span class="mono">${escapeHtml(r.slug||"")}</span>`;
+
+        const urlSpan = document.createElement("span");
+        urlSpan.innerHTML = `🌐 <span class="mono">${escapeHtml(r.public_url||"")}</span>`;
+
+        const when = document.createElement("span");
+        when.textContent = "🕒 " + (r.updated_at ? fmtDate(r.updated_at) : "—");
+
+        const v = (visits && r.slug && visits[r.slug] != null) ? (parseInt(visits[r.slug],10)||0) : 0;
+        const eye = document.createElement("span");
+        eye.className = "badgeEye";
+        eye.textContent = `👁️ ${v}`;
+
+        meta.append(slugSpan, urlSpan, when, eye);
+        left.append(ttl, meta);
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const bOpen = document.createElement("button");
+        bOpen.className = "btn small";
+        bOpen.textContent = "Abrir";
+        bOpen.onclick = ()=> window.open(r.public_url, "_blank", "noopener");
+
+        const bEdit = document.createElement("button");
+        bEdit.className = "btn small";
+        bEdit.textContent = "Editar";
+        bEdit.onclick = async ()=>{
+          $("slug").value = r.slug || "";
+          $("title").value = r.title || "";
+          refreshUrlPreview();
+          await loadFromLive();
+          setTab("visual");
+        };
+
+        const bDel = document.createElement("button");
+        bDel.className = "btn small danger";
+        bDel.textContent = "Eliminar";
+        bDel.onclick = async ()=>{
+          if(!confirm("¿Eliminar?\nBorra R2 + Supabase.")) return;
+          try{
+            await workerDelete(r.slug);
+            await deleteRow(r.slug);
+            toast("Eliminada ✅","ok");
+            await loadList();
+          }catch(e){
+            toast(String(e.message||e),"bad");
+          }
+        };
+
+        actions.append(bOpen,bEdit,bDel);
+        item.append(left, actions);
+        list.appendChild(item);
+      });
+    }
+
+    async function loadList(){
+      const { data, error } = await sb
+        .from(TABLE)
+        .select("slug,title,public_url,r2_key,updated_at,user_id")
+        .order("updated_at", { ascending:false })
+        .limit(200);
+
+      if(error){ toast("DB: "+error.message,"bad"); return; }
+      cache = data || [];
+
+      // stats no bloquea
+      try{
+        visits = await workerStatsBatch(cache.map(x=>x.slug).filter(Boolean));
+      }catch{ visits = {}; }
+
+      renderList(cache);
+    }
+
+    function applySearch(){
+      const q = ($("search").value||"").trim().toLowerCase();
+      if(!q) return renderList(cache);
+      renderList(cache.filter(r =>
+        String(r.title||"").toLowerCase().includes(q) ||
+        String(r.slug||"").toLowerCase().includes(q)
+      ));
+    }
+
+    /* ===========================
+      Load HTML
+    =========================== */
+    async function loadFromFile(){
+      const file = $("file").files?.[0];
+      if(!file) return toast("Selecciona un .html primero.","warn");
+      editorFileName = file.name || "page.html";
+      const text = await file.text();
+      originalHtml = text;
+      editedHtml = text;
+      $("codeArea").value = editedHtml;
+      setEditorStateLabel();
+      setPreviewFromHtml(editedHtml);
+      visualEditing = false;
+      $("btnToggleEdit").textContent = "✍️ Activar edición";
+      saveLocalState();
+      toast("Cargado desde archivo ✅","ok");
+      setTab("visual");
+    }
+
+    async function loadFromLive(){
+      const url = currentFinalUrl();
+      if(url==="—") return toast("Define base URL + slug.","warn");
+      try{
+        const res = await fetchWithTimeout(url, { cache:"no-store" }, 15000);
+        if(!res.ok) throw new Error("No pude cargar el publicado.");
+        const text = await res.text();
+        originalHtml = text;
+        editedHtml = text;
+        editorFileName = safeSlug($("slug").value)+".html";
+        $("codeArea").value = editedHtml;
+        setEditorStateLabel();
+        setPreviewFromHtml(editedHtml);
+        visualEditing = false;
+        $("btnToggleEdit").textContent = "✍️ Activar edición";
+        lastLoadedSlug = safeSlug($("slug").value);
+        saveLocalState();
+        toast("Cargado desde publicado ✅","ok");
+      }catch(e){
+        toast(String(e.message||e),"bad");
+      }
+    }
+
+    /* ===========================
+      Publish / Update
+    =========================== */
+    async function publishNew(){
+      const slug = safeSlug($("slug").value);
+      const title = ($("title").value||"").trim() || "Sin título";
+      const publicUrl = currentFinalUrl();
+      if(!slug) return toast("Pega el slug.","warn");
+      if(publicUrl==="—") return toast("URL incompleta.","warn");
+
+      // HTML fuente: si hay editor, úsalo; si no, usa archivo
+      let htmlSource = $("codeArea").value || "";
+      const file = $("file").files?.[0];
+
+      if(!htmlSource && !file) return toast("Carga un HTML (archivo o editor).","warn");
+
+      // existe?
+      try{
+        const exists = await slugExists(slug);
+        if(exists) return toast("Ese slug ya existe. Cambia el código.","warn");
+      }catch(e){
+        return toast("Error validando slug: "+(e.message||e),"bad");
+      }
+
+      const btn = $("btnPublish");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loader"></span>Publicando...';
+
+      try{
+        let uploadFile;
+        if(htmlSource){
+          editedHtml = htmlSource;
+          const name = (editorFileName && editorFileName.toLowerCase().endsWith(".html")) ? editorFileName : "page.html";
+          uploadFile = new File([editedHtml], name, { type:"text/html" });
+        }else{
+          uploadFile = file;
+          const text = await file.text();
+          originalHtml = text;
+          editedHtml = text;
+          $("codeArea").value = editedHtml;
+          setPreviewFromHtml(editedHtml);
+        }
+
+        await workerUpload(uploadFile, slug);
+        await insertRow({ slug, title, public_url: publicUrl, user_id: session.user.id });
+
+        // después de publicar: abrir automáticamente
+        window.open(publicUrl, "_blank", "noopener");
+
+        // dejar editor listo
+        originalHtml = editedHtml;
+        lastLoadedSlug = slug;
+        saveLocalState();
+
+        toast("Publicado y abierto ✅","ok");
+        await loadList();
+        setTab("list");
+      }catch(e){
+        toast(String(e.message||e),"bad");
+      }finally{
+        btn.disabled = false;
+        btn.textContent = "Publicar (nuevo)";
+      }
+    }
+
+    async function updateLive(){
+      const slug = safeSlug($("slug").value);
+      const title = ($("title").value||"").trim() || "Sin título";
+      const publicUrl = currentFinalUrl();
+      const html = $("codeArea").value || "";
+      if(!slug) return toast("Pega el slug.","warn");
+      if(!html.trim()) return toast("No hay HTML en el editor.","warn");
+
+      const btn = $("btnUpdateLive");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loader"></span>Guardando...';
+
+      try{
+        // si no existe en DB -> no actualiza (evita inconsistencias)
+        const exists = await slugExists(slug);
+        if(!exists) throw new Error("Ese slug no existe en la DB. Publica como nuevo primero.");
+
+        await workerUpdate(slug, html);
+        await updateRow({ slug, title, public_url: publicUrl });
+
+        originalHtml = html;
+        editedHtml = html;
+        lastLoadedSlug = slug;
+        saveLocalState();
+
+        toast("Actualizado en línea ✅","ok");
+        // opcional: abrir después de guardar
+        window.open(publicUrl, "_blank", "noopener");
+        await loadList();
+      }catch(e){
+        toast(String(e.message||e),"bad");
+      }finally{
+        btn.disabled = false;
+        btn.textContent = "Guardar en línea";
+      }
+    }
+
+    /* ===========================
+      Auth (SIN BUG al recargar)
+    =========================== */
+    async function syncSession(){
+      const { data, error } = await sb.auth.getSession();
+      if(error){
+        showGate("Error de sesión. Revisa conexión.");
+        toast("Auth: "+error.message,"bad");
+        return;
+      }
+      session = data.session || null;
+
+      if(!session){
+        showGate("Inicia sesión para continuar.");
+        return;
+      }
+
+      hideGate();
+      setStatus("ok","Sesión activa");
+      $("who").textContent = session.user?.email || session.user?.id || "—";
+      $("exp").textContent = session.expires_at ? fmtDate(session.expires_at * 1000) : "—";
+
+      // carga lista y restaura editor (si no lo has restaurado)
+      await loadList();
+    }
+
+    async function gateLogin(){
+      const email = $("gEmail").value.trim();
+      const password = $("gPass").value;
+      if(!email || !password) return toast("Pon email y contraseña.","warn");
+
+      const btn = $("gLogin");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loader"></span>Entrando...';
+
+      try{
+        // timeout para que NO se quede pegado
+        const timeout = new Promise((_, rej)=> setTimeout(()=> rej(new Error("Timeout (12s). Supabase no respondió.")), 12000));
+        const loginPromise = sb.auth.signInWithPassword({ email, password });
+        const { error } = await Promise.race([loginPromise, timeout]);
+        if(error) throw error;
+
+        toast("Sesión iniciada ✅","ok");
+        await syncSession();
+      }catch(e){
+        toast("Login falló: "+(e.message||e),"bad");
+      }finally{
+        btn.disabled = false;
+        btn.textContent = "Entrar";
+      }
+    }
+
+    async function logout(){
+      await sb.auth.signOut();
+      toast("Sesión cerrada.","ok");
+      showGate("Inicia sesión para continuar.");
+    }
+
+    /* ===========================
+      UI Bind
+    =========================== */
+    function setTab(tab){
+      $("tabVisual").classList.toggle("active", tab==="visual");
+      $("tabCode").classList.toggle("active", tab==="code");
+      $("tabList").classList.toggle("active", tab==="list");
+      $("paneVisual").style.display = tab==="visual" ? "" : "none";
+      $("paneCode").style.display = tab==="code" ? "" : "none";
+      $("paneList").style.display = tab==="list" ? "" : "none";
+    }
+
+    async function copyUrl(){
+      const u = currentFinalUrl();
+      if(u==="—") return toast("Aún no hay URL.","warn");
+      await navigator.clipboard.writeText(u);
+      toast("URL copiada ✅","ok");
+    }
+
+    function openUrl(){
+      const u = currentFinalUrl();
+      if(u==="—") return toast("Aún no hay URL.","warn");
+      window.open(u, "_blank", "noopener");
+    }
+
+    function bind(){
+      $("gLogin").addEventListener("click", gateLogin);
+      $("gPass").addEventListener("keydown", (e)=>{ if(e.key==="Enter") gateLogin(); });
+
+      $("btnLogout").addEventListener("click", logout);
+
+      $("publicBaseUrl").addEventListener("input", ()=>{ refreshUrlPreview(); saveLocalState(); });
+      $("slug").addEventListener("input", ()=>{ refreshUrlPreview(); saveLocalState(); });
+      $("title").addEventListener("input", saveLocalState);
+
+      $("btnCopyUrl").addEventListener("click", copyUrl);
+      $("btnOpenUrl").addEventListener("click", openUrl);
+
+      $("btnPublish").addEventListener("click", publishNew);
+      $("btnUpdateLive").addEventListener("click", updateLive);
+
+      $("btnLoadFromFile").addEventListener("click", loadFromFile);
+      $("btnLoadFromLive").addEventListener("click", loadFromLive);
+
+      $("btnApplyPreview").addEventListener("click", applyPreviewFromCode);
+      $("btnToggleEdit").addEventListener("click", toggleVisual);
+      $("btnSyncFromPreview").addEventListener("click", syncFromPreview);
+      $("btnRestore").addEventListener("click", restoreOriginal);
+      $("btnDownloadEdited").addEventListener("click", downloadEdited);
+
+      $("tabVisual").addEventListener("click", ()=> setTab("visual"));
+      $("tabCode").addEventListener("click", ()=> setTab("code"));
+      $("tabList").addEventListener("click", async ()=>{ setTab("list"); await loadList(); });
+
+      $("btnReloadList").addEventListener("click", loadList);
+      $("search").addEventListener("input", applySearch);
+
+      $("codeArea").addEventListener("input", ()=>{
+        editedHtml = $("codeArea").value || "";
+        setEditorStateLabel();
+        saveLocalState();
+      });
+    }
+
+    /* ===========================
+      Boot
+    =========================== */
+    // default slug si no hay nada guardado
+    if(!localStorage.getItem(STORAGE_KEY)){
+      $("slug").value =
+`saycoacinpro-org-c9de162d0499a915fad74a3e90874160678b63becd4ec8ceba89b136b2a0c067c4rt4g3n4-index-php-5fc89d88eb6c5c3e379dce2192264be1631fe7a7d4bdd2533249b882ddd9885a-16608070`;
+    }
+
+    bind();
+    refreshUrlPreview();
+
+    // Restaurar estado (para que recargar NO lo rompa)
+    loadLocalState();
+
+    // preview inicial
+    if(!editedHtml) setPreviewFromHtml(blankPreviewHtml());
+
+    // Gate default
+    showGate("Inicia sesión para continuar.");
+
+    // Listener de auth (si cambia, resync)
+    sb.auth.onAuthStateChange(() => syncSession());
+
+    // Sync al inicio
+    syncSession();
+  </script>
+</body>
+</html>
